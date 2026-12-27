@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Love for Aahil and Arhaan</title>
+<meta name="claude:search" content="A love message page for Aahil and Arhaan. Press the button to open a pop-up with a beating heart and soft music.">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;800&display=swap" rel="stylesheet">
+<style>
+:root{box-sizing:border-box;padding:env(safe-area-inset-top,0px) 0 env(safe-area-inset-bottom,0px);color-scheme:dark}
+html,body{height:100%;margin:0}
+body{background:radial-gradient(circle at 50% 35%,#46307a,#17113a 70%);color:#fff5f8;font-family:'Baloo 2',system-ui,sans-serif;display:grid;place-items:center;text-align:center;overflow:hidden}
+h1{font-size:clamp(1.8rem,7vw,3rem);margin:12px 16px 20px;line-height:1.15}
+.heart{width:min(52vw,220px);animation:beat 1.3s ease-in-out infinite;filter:drop-shadow(0 0 30px #ff4f81)}
+@keyframes beat{0%,100%{transform:scale(1)}15%{transform:scale(1.1)}30%{transform:scale(1)}45%{transform:scale(1.07)}}
+button{font:800 1.25rem 'Baloo 2',system-ui,sans-serif;border:0;border-radius:99px;padding:12px 32px;background:#ffd166;color:#2a1650;cursor:pointer}
+button:focus-visible{outline:3px solid #fff}
+dialog{border:0;border-radius:28px;padding:28px 22px;width:min(86vw,380px);background:#fff0f4;color:#5a1640;text-align:center}
+dialog::backdrop{background:#0c0824cc}
+dialog p{font-size:1.25rem;margin:0 0 18px}
+dialog .heart{width:110px;filter:none}
+.float{position:fixed;bottom:-40px;color:#ff7aa2;animation:up 5s linear forwards;pointer-events:none}
+@keyframes up{to{transform:translateY(-115vh) rotate(30deg);opacity:0}}
+@media(prefers-reduced-motion:reduce){.heart,.float{animation:none}.float{display:none}}
+</style>
+</head>
+<body>
+<main>
+<svg class="heart" viewBox="0 0 100 90" role="button" tabindex="0" aria-label="Press the heart for your message" style="cursor:pointer"><path fill="#ff4f81" d="M50 88C20 66 3 49 3 28 3 13 14 3 28 3c10 0 18 6 22 14C54 9 62 3 72 3c14 0 25 10 25 25 0 21-17 38-47 60Z"/><ellipse cx="25" cy="23" rx="11" ry="7" fill="#fff" opacity=".45" transform="rotate(-35 25 23)"/></svg>
+<h1>Aahil &amp; Arhaan,<br>I love you!</h1>
+<button id="open">Press for your message 💌</button>
+<p><label>Choose your song: <input type="file" id="song" accept="audio/*"></label><br><span id="status" role="status"></span></p>
+</main>
+<dialog id="box">
+<svg class="heart" viewBox="0 0 100 90" aria-hidden="true"><path fill="#ff4f81" d="M50 88C20 66 3 49 3 28 3 13 14 3 28 3c10 0 18 6 22 14C54 9 62 3 72 3c14 0 25 10 25 25 0 21-17 38-47 60Z"/></svg>
+<h1>My dear Aahil and Arhaan</h1>
+<p>I love you more than all the stars in the sky. You are my heart, my joy, and my biggest blessing. ❤️</p>
+<button id="close">Close</button>
+</dialog>
+<script>
+const box=document.getElementById('box');
+let ctx,loop,rain,song;
+document.getElementById('song').onchange=async e=>{
+  const f=e.target.files[0];
+  song=f?await f.arrayBuffer():null;
+  document.getElementById('status').textContent=f?'Song ready. Now press for your message.':'';
+};
+function playTune(){play();loop=setInterval(play,11400)}
+async function playSong(){
+  const c=ctx;
+  try{
+    const b=await c.decodeAudioData(song.slice(0));
+    if(c!==ctx)return;
+    const s=c.createBufferSource();
+    s.buffer=b;s.loop=true;s.connect(c.destination);s.start();
+  }catch(e){
+    if(c===ctx)playTune();
+  }
+}
+function note(f,t,d,v){
+  const o=ctx.createOscillator(),g=ctx.createGain();
+  o.type='sine';o.frequency.value=f;
+  g.gain.setValueAtTime(0,t);
+  g.gain.linearRampToValueAtTime(v,t+.03);
+  g.gain.exponentialRampToValueAtTime(.001,t+d);
+  o.connect(g).connect(ctx.destination);o.start(t);o.stop(t+d);
+}
+function play(){
+  const t=ctx.currentTime+.05;
+  // gentle waltz: [pitch, beats]
+  let at=0;
+  [[659,2],[784,1],[1047,2],[880,1],[784,3],[698,2],[880,1],[784,2],[659,1],[587,3],[659,2],[784,1],[1047,2],[1175,1],[1319,2],[1047,1],[880,2],[988,1],[1047,3]]
+  .forEach(([f,b])=>{note(f,t+at*.45,b*.45+.8,.14);at+=b});
+  [131,131,175,196,131,131,175,131].forEach((f,i)=>[1,2.52,3].forEach((m,j)=>note(f*m,t+i*1.35+j*.45,1.1,.07)));
+}
+function stop(){
+  clearInterval(loop);clearInterval(rain);
+  if(ctx){ctx.close();ctx=null}
+}
+document.getElementById('open').onclick=()=>{
+  box.showModal();stop();
+  try{ctx=new (window.AudioContext||window.webkitAudioContext)();ctx.resume();if(song)playSong();else playTune()}catch(e){}
+  rain=setInterval(()=>{
+    const s=document.createElement('span');
+    s.className='float';s.textContent='❤';
+    s.style.left=Math.random()*95+'vw';
+    s.style.fontSize=16+Math.random()*26+'px';
+    box.appendChild(s);setTimeout(()=>s.remove(),5000);
+  },280);
+};
+document.getElementById('close').onclick=()=>box.close();
+box.addEventListener('close',stop);
+const heart=document.querySelector('main .heart');
+heart.addEventListener('click',()=>document.getElementById('open').click());
+heart.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();document.getElementById('open').click()}});
+</script>
+</body>
+</html>
